@@ -1,34 +1,36 @@
-# 一个班要有多少人，才有一半机会遇到同生日的人？
+# How many students does it take to share a birthday?
 
-研究对象是一年有 365 个等可能生日、每个人生日独立的模拟班级。“同生日”指月、日相同。比较两个事件：全班至少有一对同生日，以及至少一位其他人与事先指定的一位同学生日相同。
+This project compares two probabilities. Does any pair in a class share a birthday? Does anyone share the birthday of one student chosen in advance? A match means the same month and day.
 
-## 数据与方法
+## Data and methods
 
-所有数据均由本项目的 Python 脚本生成，未采集个人生日，也未使用外部数据集。生成的汇总数据可自由复制、分析与再分发（CC0 1.0）。脚本先计算全班生日各不相同的概率，从第一个人到第 n 个人依次乘以 365/365、364/365，直到 (366−n)/365。用 1 减去乘积就得到至少一对重合的概率。对指定同学，另 n−1 人全都避开该生日的概率为 (364/365)^(n−1)。
+The script generates all data locally. The simulated aggregate data are available under CC0 1.0. No personal birthday records are used. Each student's birthday is an independent draw from 365 equally likely days.
 
-模拟使用随机种子 7204。每次从 0 至 364 独立等概率抽取 23 个整数，若不同整数少于 23 个就记为一次重合。每批统计 100 个班，共重复 200 批。batches.csv 每行记录批次、发生重合的班级数、该批总班级数。
+For a class of size n, multiply the probabilities that each arriving student avoids all preceding birthdays, starting at 365/365 and ending at (366−n)/365. Subtract this product from one to find the probability of at least one match. For a particular student, the corresponding probability is 1 − (364/365)^(n−1).
 
-## 发现
+The Monte Carlo simulation uses seed 7204 and 200 batches of 100 classes, each with 23 students. Each row of batches.csv gives the batch number, the number of classes with at least one match, and the total number of classes.
 
-![班级人数与两种生日重合概率](figures/probabilities.svg)
+## Findings
 
-22 人时任意两人同生日的概率为 47.57%，23 人时升至 50.73%，首次超过一半。此时全班共有 253 对可以比较。若事先指定一位同学，其他 22 人中有人与其同生日的概率仅为 5.86%。
+![Two birthday-match probabilities by class size](figures/probabilities.svg)
 
-![每批100个班中出现重合的班数分布](figures/sampling.svg)
+The probability of any match rises from 47.57% with 22 students to 50.73% with 23. The 23 students form 253 possible pairs. For a particular student, the probability of a match with any classmate is only 5.86%.
 
-20,000 个模拟班中有 10,206 个出现了重合，占 51.03%，比理论值高约 0.30 个百分点。单看一批，出现重合的班数从 40 到 63 不等。这一范围是此次模拟的观测结果。
+![Distribution of matching classes per batch of 100](figures/sampling.svg)
 
-## 局限
+The simulation produced 10,206 matches at the class level out of 20,000 classes (51.03%). Counts ranged from 40 to 63 across batches of 100 classes.
 
-模型忽略闰日和出生日期的季节性，也未考虑双胞胎等会让生日相互关联的情况。因此，50.73% 描述的是模型中的班级。要估计真实班级的概率，需要适合该人群的出生日期分布和抽样假设。
+## Limitations
 
-## 复现
+Seasonal birth patterns, leap days and dependence between birthdays, such as those of twins, can affect the model's applicability to real classrooms.
 
-在仓库根目录使用 Python 3.10 或更高版本运行：
+## Reproduce the analysis
+
+From the project root, run these commands with Python 3.10 or newer.
 
 ```sh
 python -m pip install -r requirements.txt
 python analysis.py
 ```
 
-脚本仅使用标准库，自动生成 batches.csv 和 figures/ 中的两张 SVG 图，并打印理论概率及模拟摘要。
+The script uses only the standard library. It writes batches.csv and both SVG charts in figures/, and prints the theoretical and simulated probabilities.

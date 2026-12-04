@@ -36,8 +36,8 @@ def save(name, title, elements):
 def draw_curves():
     x = lambda n: 80 + (n - 2) * 700 / 58
     y = lambda p: 350 - 245 * p
-    items = [label(35, 44, "谁和谁同生日？", size=29),
-             label(35, 77, "绿色：班里任意两人　　橙色：有人和指定同学同生日")]
+    items = [label(35, 44, "Who shares a birthday?", size=29),
+             label(35, 77, "Teal: any pair in the class       Orange: a match with one particular student")]
     for tick in range(0, 101, 25):
         h = y(tick / 100)
         items.extend([line(80, h, 780, h), label(70, h+5, f"{tick}%", "end")])
@@ -48,8 +48,8 @@ def draw_curves():
         items.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="4"/>')
     a, b = x(23), y(any_match(23))
     items.extend([f'<circle cx="{a}" cy="{b}" r="6" fill="{TEAL}"/>',
-                  label(a+10, b+18, "23人 · 50.7%"), label(430, 420, "班级人数", "middle")])
-    save("probabilities.svg", "两种生日重合概率随人数的变化", items)
+                  label(a+10, b+18, "23 students: 50.7%"), label(430, 420, "Class size", "middle")])
+    save("probabilities.svg", "Birthday match probabilities by class size", items)
 
 
 def draw_histogram(counts):
@@ -58,8 +58,8 @@ def draw_histogram(counts):
     starts = list(range(low, high+1, 5))
     width = 710 / len(starts)
     peak = ((max(bins.values()) + 9) // 10) * 10
-    items = [label(35, 44, "每次只观察100个班，会得到什么结果？", size=27),
-             label(35, 78, "200批独立模拟 · 每班23人 · 纵轴为批次数")]
+    items = [label(35, 44, "How many of 100 classes have a birthday match?", size=27),
+             label(35, 78, "200 independent batches of 100 classes with 23 students each. Vertical axis: batches.")]
     for tick in range(0, peak+1, 10):
         h = 348 - 225*tick/peak
         items.extend([line(65, h, 775, h), label(55, h+5, tick, "end")])
@@ -68,8 +68,8 @@ def draw_histogram(counts):
         height = 225*bins[start]/peak
         items.append(f'<rect x="{left+3}" y="{348-height}" width="{width-6}" height="{height}" fill="{TEAL}"/>')
         items.append(label(left+width/2, 377, f"{start}–{start+4}", "middle", 15))
-    items.append(label(420, 419, "每100个班中，至少有一对同生日的班级数", "middle"))
-    save("sampling.svg", "各批次生日重合班级数的分布", items)
+    items.append(label(420, 419, "Classes with at least one match per 100 classes", "middle"))
+    save("sampling.svg", "Distribution of birthday matches across batches", items)
 
 
 def main():
