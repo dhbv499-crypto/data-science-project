@@ -37,7 +37,7 @@ def draw_curves():
     x = lambda n: 80 + (n - 2) * 700 / 58
     y = lambda p: 350 - 245 * p
     items = [label(35, 44, "Who shares a birthday?", size=29),
-             label(35, 77, "Teal: any pair in the class       Orange: a match with one particular student")]
+             label(35, 77, "Chance of a shared birthday as the class grows")]
     for tick in range(0, 101, 25):
         h = y(tick / 100)
         items.extend([line(80, h, 780, h), label(70, h+5, f"{tick}%", "end")])
@@ -46,9 +46,17 @@ def draw_curves():
     for probability, color in [(any_match, TEAL), (fixed_match, GOLD)]:
         points = " ".join(f"{x(n):.2f},{y(probability(n)):.2f}" for n in range(2, 61))
         items.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="4"/>')
-    a, b = x(23), y(any_match(23))
-    items.extend([f'<circle cx="{a}" cy="{b}" r="6" fill="{TEAL}"/>',
-                  label(a+10, b+18, "23 students: 50.7%"), label(430, 420, "Class size", "middle")])
+    a = x(23)
+    for probability, color, caption in [
+        (any_match, TEAL, "Any two students share a birthday"),
+        (fixed_match, GOLD, "Someone shares your birthday"),
+    ]:
+        value = probability(23)
+        b = y(value)
+        items.append(f'<circle cx="{a}" cy="{b}" r="6" fill="{color}"/>')
+        items.append(line(a+5, b+2, a+22, b+7, color))
+        items.append(label(a+27, b+13, f"{caption} ({value:.2%})"))
+    items.extend([label(a, 398, "23", "middle", 15), label(430, 426, "Class size", "middle")])
     save("probabilities.svg", "Birthday match probabilities by class size", items)
 
 
